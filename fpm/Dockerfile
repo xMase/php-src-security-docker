@@ -83,6 +83,10 @@ ENV PHP_URL="https://github.com/remicollet/php-src-security/archive/${UPSTREAM_C
 ENV PHP_SHA256=""
 ENV PHP_ASC_URL=""
 
+# git archive lacks the PEAR installer phar that release tarballs bundle; pear.php.net serves it empty since 2026-12-16.
+ENV PEAR_PHAR_URL="https://raw.githubusercontent.com/pear/pearweb_phars/v1.10.26/install-pear-nozlib.phar"
+ENV PEAR_PHAR_SHA256="a71349da29f1a6e3f0792695b167e582375a93c70c0e9d35e7c4675697c5f039"
+
 RUN set -eux; \
     \
     savedAptMark="$(apt-mark showmanual)"; \
@@ -141,6 +145,8 @@ RUN set -eux; \
     ; \
     docker-php-source extract; \
     cd /usr/src/php; \
+    curl -fsSL -o pear/install-pear-nozlib.phar "$PEAR_PHAR_URL"; \
+    echo "$PEAR_PHAR_SHA256 *pear/install-pear-nozlib.phar" | sha256sum -c -; \
     gnuArch="$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)"; \
     debMultiarch="$(dpkg-architecture --query DEB_BUILD_MULTIARCH)"; \
     # https://bugs.php.net/bug.php?id=74125
